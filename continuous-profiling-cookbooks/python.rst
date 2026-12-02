@@ -17,7 +17,7 @@ The Python continuous profiling is currently made across 5 dimensions:
 
 - **Allocated memory**: number of bytes allocated in memory
 
-- **Allocations**: time spent running on the CPU
+- **Allocations**: number of memory allocations
 
 Requirements
 ------------

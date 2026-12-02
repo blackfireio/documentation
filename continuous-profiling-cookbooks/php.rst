@@ -15,14 +15,12 @@ The PHP continuous profiling is currently made across 4 dimensions:
 
 - **Allocated memory**: number of bytes allocated in memory
 
-- **Allocations**: time spent running on the CPU
+- **Allocations**: number of memory allocations
 
 Requirements
 ------------
 
 - PHP >= 8.2.0
-
-- PHP Non-Thread Safe (NTS) only
 
 - :doc:`Blackfire Agent </up-and-running/configuration/agent>` >= 2.13.0
 
@@ -30,16 +28,34 @@ Installation
 ------------
 
 - Download the latest `dd-library-php release <https://github.com/DataDog/dd-trace-php/releases>`_
-  corresponding to your architecture.
+  corresponding to your architecture. Blackfire supports releases 1.x and 2.x.
 
 - Extract content to ``dd-library-php`` folder.
 
-- Find the extension in ``dd-library-php/profiling/ext/{PHP_API_VERSION}/datadog-profiling.so``
-  where ``PHP_API_VERSION`` matches ``php -i | grep '^PHP API' | cut -f2 -d'='| sed 's/^> //'``
+- Find your ``PHP_API_VERSION`` with ``php -i | grep '^PHP API' | cut -f2 -d'='| sed 's/^> //'``.
 
-- When loaded, you can see the extension works correctly using ``php --ri datadog-profiling``
+- Load the extension matching your release, as described below. On a Thread Safe (ZTS) PHP build,
+  such as FrankenPHP, use the file ending with ``-zts.so`` from the same folder.
 
 .. include:: _datadog-warning.rst
+
+Release 2.x
+___________
+
+- Load ``dd-library-php/trace/ext/{PHP_API_VERSION}/ddtrace.so``. Since release 2.0.0, the profiler
+  ships inside ``ddtrace.so`` and ``datadog-profiling.so`` no longer exists.
+
+- Remove any ``extension=datadog-profiling.so`` line left from a 1.x installation, as PHP does not
+  start when both extensions are loaded.
+
+- When loaded, you can see the extension works correctly using ``php --ri ddtrace``.
+
+Release 1.x
+___________
+
+- Load ``dd-library-php/profiling/ext/{PHP_API_VERSION}/datadog-profiling.so``.
+
+- When loaded, you can see the extension works correctly using ``php --ri datadog-profiling``.
 
 Configuration
 _____________
@@ -56,4 +72,12 @@ The following environment variables are available:
 
 - ``DD_INSTRUMENTATION_TELEMETRY_ENABLED=false``
 
+- ``DD_TRACE_SIDECAR_TRACE_SENDER=0``
+
 - ``DD_SERVICE="your app name"``
+
+Since release 2.0.0, profiling is off by default, so ``DD_PROFILING_ENABLED=true`` is required.
+With the same environment as your application, ``php --ri ddtrace | grep datadog.profiling.enabled``
+shows ``On``. ``DD_TRACE_SIDECAR_TRACE_SENDER=0`` stops ``ddtrace.so`` from starting its background sender process,
+which Blackfire does not use. Release 1.x ignores this variable, so you can keep the same configuration
+for both releases.
