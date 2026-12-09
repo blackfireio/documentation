@@ -568,7 +568,9 @@ The PHP SDK provides a way to profile consumers and daemons via the
 The ``LoopClient`` constructor takes a Blackfire ``Client`` instance and the
 number of iterations for each profile. Call ``startLoop()`` when entering a new
 loop iteration (before consuming a message for instance), and call
-``endLoop()`` at the end of the message processing.
+``endLoop()`` at the end of the message processing. The profile covers
+everything from the first ``startLoop()`` call of a batch to the ``endLoop()``
+call that completes it, including the code that runs between iterations.
 
 .. _php-sdk-signals:
 
