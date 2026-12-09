@@ -71,11 +71,10 @@ top of the browser window with a nice progress bar:
     If anything does not work as described in this tutorial, do not hesitate to
     :route:`contact us <contact-us>`.
 
-As you can see, it takes way more time to profile the page than it took to
-display it initially. This is because Blackfire triggers several page reloads
-behind the scenes to get a larger sample size, aggregate the results, and
-present more accurate information. Relying on only a single profile is not
-ideal, as we discussed in the previous chapter.
+As you can see, profiling the page takes more time than displaying it: Blackfire
+reloads the page with the Probe enabled, then processes and uploads the
+profile. One profile is a single measurement: as discussed in the previous
+chapter, compare several profiles before drawing conclusions.
 
 At the end of the profiling process, the toolbar displays a summary of the
 profile:

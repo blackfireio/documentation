@@ -135,7 +135,10 @@ This implementation suffers from several problems:
   slowing down the consumer significantly;
 
 If all consumed messages are of the same type you can use the PHP SDK to
-aggregate several messages into one profile:
+profile several messages in one profile. A profile covers a single run of the
+Probe, from ``enable()`` to ``disable()`` or ``close()``, so keep the Probe
+enabled for the whole batch instead of enabling and disabling it around each
+message:
 
 .. code-block:: php
 
@@ -153,18 +156,15 @@ aggregate several messages into one profile:
     $maxIterations = 10;
     $currentIteration = 0;
     $profileConfig = new ProfileConfiguration();
-    $profileConfig->setTitle('Consumer')->setSamples($maxIterations);
+    $profileConfig->setTitle('Consumer');
 
     while (true) {
         if (0 === $currentIteration) {
             $probe = $blackfire->createProbe($profileConfig, false);
+            $probe->enable();
         }
 
-        $probe->enable();
-
         consume();
-
-        $probe->close();
 
         ++$currentIteration;
         if ($currentIteration === $maxIterations) {
@@ -180,19 +180,17 @@ aggregate several messages into one profile:
 There is a lot going on here. Let's describe the code in more detail:
 
 * Line 14: Create a ``Blackfire\Profile\Configuration`` instance that holds
-  profile configuration: the number of iterations for each profile (``10``) and
   the profile title (``Consumer``);
 
-* Lines 18-20: The probe does not exist yet or a profile has just been
+* Lines 18-21: The probe does not exist yet or a profile has just been
   generated in the previous iteration, create a new profile (``false`` disables
-  probe auto-start);
+  probe auto-start) and enable the Probe for the whole batch;
 
-* Line 22: Starts a new iteration for the current profile;
-
-* Line 26: Stops the iteration;
-
-* Line 31-33: The max iterations is reached, end the profile and send the data
+* Lines 26-31: The max iterations is reached, end the profile and send the data
   back to Blackfire.
+
+Everything the consumer does between the first and the last message of a
+batch, the ``usleep()`` calls included, is part of the profile.
 
 The output should look like the following:
 
@@ -276,7 +274,15 @@ using Blackfire's ``LoopClient`` class:
 
 The ``LoopClient`` constructor takes a Blackfire ``Client`` instance and the
 number of iterations for each profile. The ``startLoop()`` and ``endLoop()``
-methods have the same logic as the code from before.
+methods have the same logic as the code from before: the first ``startLoop()``
+call of a batch enables the Probe, and the ``endLoop()`` call that completes
+the batch sends the profile and returns it.
+
+.. note::
+
+    PHP SDK versions before v3.2.0 closed the Probe at every ``endLoop()``
+    call, so their profiles only contained the first message of each batch.
+    Upgrade the PHP SDK to v3.2.0 or later to profile the whole batch.
 
 .. tip::
 
